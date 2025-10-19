@@ -1,0 +1,17 @@
+sami-livekit.duckdns.org {
+    # Frontend (app Quasar)
+    handle /* {
+        reverse_proxy frontend:9000
+    }
+    
+    # Backend API (génération tokens)
+    handle /api/* {
+        reverse_proxy backend:3001
+    }
+    
+    # LiveKit server
+    handle /livekit/* {
+        uri strip_prefix /livekit
+        reverse_proxy livekit:7880
+    }
+}

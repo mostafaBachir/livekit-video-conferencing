@@ -1,0 +1,71 @@
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --config /etc/livekit.yaml
+    restart: unless-stopped
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50500:50000-50500/udp"
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml
+    networks:
+      - livekit-network
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      - PORT=3001
+      - LIVEKIT_API_KEY=devkey
+      - LIVEKIT_API_SECRET=sVP279d18XcN3tC2vVwQKLtOOLOW7znDgX88xkpD7KAe0LC402JCqvaFqOTDWGuqwVPfE24GiufA3yZBXSKuIg
+      - LIVEKIT_URL=wss://sami-livekit.duckdns.org/livekit
+    volumes:                         
+      - ./backend:/app                
+      - /app/node_modules             
+    networks:
+      - livekit-network
+    depends_on:
+      - livekit
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      - VITE_API_URL=https://sami-livekit.duckdns.org
+    volumes:                          # ← AJOUTÉ
+      - ./frontend:/app               # ← Monte le code en live
+      - /app/node_modules             # ← Exclut node_modules
+      - /app/.quasar                  # ← Exclut le cache Quasar
+    networks:
+      - livekit-network
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:latest
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - livekit-network
+    depends_on:
+      - livekit
+      - backend
+      - frontend
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  livekit-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

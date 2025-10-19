@@ -1,0 +1,18 @@
+port: 7880
+log_level: debug 
+
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50500
+  use_external_ip: true
+  node_ip: 34.186.209.99
+
+keys:
+  devkey: sVP279d18XcN3tC2vVwQKLtOOLOW7znDgX88xkpD7KAe0LC402JCqvaFqOTDWGuqwVPfE24GiufA3yZBXSKuIg
+
+turn:
+  enabled: false
+
+logging:
+  level: debug  
